@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.d4c.omnia",
+  "name": "Omnia",
+  "version": "1.0.0",
+  "author": "d4c",
+  "license": "MIT",
+  "description": "A centralized, customizable notification center: heads-up cards, grouped history, unread badge, search, Do Not Disturb, and inline actions, all inside omarchy-shell.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Omnia",
+    "description": "Notification center with an unread badge, grouped history, search, and Do Not Disturb",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "toasts": true,
+      "groupByApp": true,
+      "density": "comfortable",
+      "maxHistory": 100,
+      "timeFormat": "auto",
+      "badgeStyle": "count",
+      "panelWidth": 420
+    },
+    "schema": [
+      {
+        "key": "toasts",
+        "type": "boolean",
+        "label": "Show heads-up cards for new notifications",
+        "defaultValue": true
+      },
+      {
+        "key": "groupByApp",
+        "type": "boolean",
+        "label": "Group notifications by application",
+        "defaultValue": true
+      },
+      {
+        "key": "density",
+        "type": "enum",
+        "label": "Row density",
+        "options": ["comfortable", "compact"],
+        "defaultValue": "comfortable"
+      },
+      {
+        "key": "maxHistory",
+        "type": "integer",
+        "label": "Notifications to keep",
+        "min": 20,
+        "max": 500,
+        "step": 10,
+        "defaultValue": 100
+      },
+      {
+        "key": "timeFormat",
+        "type": "enum",
+        "label": "Clock format",
+        "options": ["auto", "24h", "12h"],
+        "defaultValue": "auto"
+      },
+      {
+        "key": "badgeStyle",
+        "type": "enum",
+        "label": "Bar badge",
+        "options": ["count", "dot"],
+        "defaultValue": "count"
+      },
+      {
+        "key": "panelWidth",
+        "type": "integer",
+        "label": "Panel width (px)",
+        "min": 320,
+        "max": 560,
+        "step": 10,
+        "defaultValue": 420
+      }
+    ]
+  }
+}
