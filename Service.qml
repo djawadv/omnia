@@ -230,6 +230,29 @@ Item {
   property var liveKeys: ({})
   property int keySeed: 0
 
+  function liveCount() {
+    var count = 0
+    for (var key in refs) count++
+    return count
+  }
+
+  // Retained objects are bounded by the same limit as the rows they serve:
+  // once a row is evicted or trimmed its sender object is released, so a bus
+  // client that keeps sending can never grow refs past the history limit.
+  function pruneRefs() {
+    var keep = ({})
+    for (var i = 0; i < items.length; i++) keep[items[i].id] = true
+    for (var key in refs) {
+      if (keep[key]) continue
+      var notification = refs[key]
+      delete refs[key]
+      delete liveKeys[key]
+      if (notification) {
+        try { notification.tracked = false } catch (error) {}
+      }
+    }
+  }
+
   function handleNotification(notification) {
     if (!notification) return
 
@@ -237,6 +260,18 @@ Item {
     var key = rawId > 0 ? "n" + rawId : "x" + (++service.keySeed)
     // A replacement carries the same id and must not be announced twice.
     var isNew = !refs[key]
+    // At the cap, make room by dropping the oldest row and releasing its
+    // sender object. Refusing the arrival instead would freeze the inbox once
+    // the limit has been reached.
+    while (isNew && liveCount() >= historyLimit && items.length > 0) {
+      items = Model.remove(items, items[items.length - 1].id)
+      pruneRefs()
+      scheduleSave()
+    }
+    if (isNew && liveCount() >= historyLimit) {
+      notification.tracked = false
+      return
+    }
     var previous = refs[key]
 
     // A replacement mutates the same object in newer Quickshell builds and
@@ -268,6 +303,7 @@ Item {
     var item = Model.snapshot(notification, key, Date.now())
     if (!item) return
     items = Model.upsert(items, item, historyLimit)
+    pruneRefs()
     scheduleSave()
   }
 
@@ -321,6 +357,7 @@ Item {
         urgency: item.urgency,
         ts: item.ts,
         read: true,
+        transient: item.transient === true,
         actions: item.actions
       })
     }
@@ -365,6 +402,7 @@ Item {
     var next = Model.trim(items, historyLimit)
     if (next.length !== items.length) {
       items = next
+      pruneRefs()
       scheduleSave()
     }
   }
@@ -394,6 +432,7 @@ Item {
     var merged = state.items
     for (var i = items.length - 1; i >= 0; i--) merged = Model.upsert(merged, items[i], historyLimit)
     items = merged
+    pruneRefs()
     if (!dndTouched) doNotDisturb = state.doNotDisturb
     loaded = true
     applySettings()

@@ -76,6 +76,8 @@ function normalise(row) {
     urgency: urgency,
     ts: ts,
     read: source.read === true,
+    // The sender asked for this to stay ephemeral: never written to disk.
+    transient: source.transient === true,
     actions: actions
   }
 }
@@ -92,6 +94,7 @@ function snapshot(notification, id, now) {
     urgency: notification.urgency,
     ts: now,
     read: false,
+    transient: notification.transient === true,
     actions: actionList(notification.actions)
   })
 }
@@ -214,11 +217,21 @@ function parseState(raw) {
   return out
 }
 
+// Rows the sender marked transient stay in memory for this session only, so a
+// restart cannot resurrect a message that was meant to be ephemeral.
+function persistable(items) {
+  var out = []
+  for (var i = 0; i < items.length; i++) {
+    if (items[i] && items[i].transient !== true) out.push(items[i])
+  }
+  return out
+}
+
 function serialise(items, doNotDisturb) {
   return JSON.stringify({
     version: 1,
     doNotDisturb: doNotDisturb === true,
-    items: trim(items || [], MAX_ITEMS)
+    items: trim(persistable(items || []), MAX_ITEMS)
   })
 }
 

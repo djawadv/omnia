@@ -140,6 +140,12 @@ The directory is created `0700` and the file `0600`; writes are atomic. The
 store holds plain text snapshots plus the Do Not Disturb flag. Deleting the
 directory is a clean reset.
 
+A notification the sender marks **transient** is kept in memory for the
+current session only: it shows in the center while the shell is running and is
+never written to the state file, so a restart cannot bring back a message that
+was meant to be ephemeral. The live notifications Omnia holds for sender
+actions are bounded by the same history limit.
+
 Command-line controls:
 
 ```sh
