@@ -48,11 +48,10 @@ Only one process can own `org.freedesktop.Notifications`, so Omnia replaces
 
 ## Install
 
-Clone or copy this repository to the plugin directory:
+Install the plugin with the Omarchy plugin command:
 
 ```sh
-mkdir -p ~/.config/omarchy/plugins
-git clone https://github.com/djawadv/omnia.git ~/.config/omarchy/plugins/io.github.d4c.omnia
+omarchy plugin add github.com/djawadv/omnia
 ```
 
 Make Omnia the notification daemon by turning off the built-in one first:
