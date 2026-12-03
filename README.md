@@ -146,6 +146,11 @@ never written to the state file, so a restart cannot bring back a message that
 was meant to be ephemeral. The live notifications Omnia holds for sender
 actions are bounded by the same history limit.
 
+A row written by an older version carries no such flag, so it cannot be shown
+to be safe to keep: it is still displayed for the session after the update and
+then left out of the next save. Later saves use store version 2, where every
+row records whether it may be kept.
+
 Command-line controls:
 
 ```sh

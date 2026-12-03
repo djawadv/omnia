@@ -292,6 +292,9 @@ Item {
       notification.appIconChanged.connect(refreshNow)
       notification.urgencyChanged.connect(refreshNow)
       notification.actionsChanged.connect(refreshNow)
+      // A replacement can turn a stored notification transient; the row has to
+      // be rewritten so the copy on disk stops counting as keepable.
+      notification.transientChanged.connect(refreshNow)
     }
 
     refresh(key, notification)
@@ -436,6 +439,9 @@ Item {
     if (!dndTouched) doNotDisturb = state.doNotDisturb
     loaded = true
     applySettings()
+    // Rows from a store written before the transient flag existed are only
+    // shown; one save rewrites the file without them.
+    if (state.legacy > 0) scheduleSave()
     if (dirty) scheduleSave()
   }
 

@@ -198,7 +198,7 @@ function groups(items, grouped) {
 }
 
 function parseState(raw) {
-  var out = { items: [], doNotDisturb: false }
+  var out = { items: [], doNotDisturb: false, legacy: 0 }
   var text = String(raw || "").replace(/^\s+|\s+$/g, "")
   if (text === "") return out
   try {
@@ -207,8 +207,17 @@ function parseState(raw) {
     out.doNotDisturb = parsed.doNotDisturb === true
     if (Array.isArray(parsed.items)) {
       for (var i = 0; i < parsed.items.length && out.items.length < MAX_ITEMS; i++) {
-        var item = normalise(parsed.items[i])
-        if (item) out.items.push(item)
+        var row = parsed.items[i]
+        var item = normalise(row)
+        if (!item) continue
+        // A row written before the flag existed carries no proof that its
+        // sender allowed it to be kept. Show it for this session, but let the
+        // next save drop it instead of persisting it again.
+        if (!row || row.transient === undefined) {
+          item.transient = true
+          out.legacy += 1
+        }
+        out.items.push(item)
       }
     }
   } catch (error) {
@@ -229,7 +238,7 @@ function persistable(items) {
 
 function serialise(items, doNotDisturb) {
   return JSON.stringify({
-    version: 1,
+    version: 2,
     doNotDisturb: doNotDisturb === true,
     items: trim(persistable(items || []), MAX_ITEMS)
   })
